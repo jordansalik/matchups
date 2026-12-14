@@ -105,7 +105,7 @@ table.st6 td:nth-child(2){white-space:normal}
 .src{font-size:12px;color:var(--mut);margin:4px 0 10px}
 .ptsw{margin-top:8px;border-top:1px solid var(--line);padding-top:6px}table.ptst td:first-child{white-space:normal}table.ptst small.lf2{display:block;color:var(--y);font-size:10.5px}table.ptst td,table.ptst th{text-align:right}table.ptst td:first-child,table.ptst th:first-child{text-align:left}
 </style></head>
-<body data-snap="1797276647027"><div id="ptr"><span>Pull to refresh</span></div><div id="rfbar"><button id="rf" class="rfb" type="button" aria-label="Refresh live stats"><span class="ic">↻</span><span class="lb">Live stats</span></button></div>
+<body data-snap="1797276858029"><div id="ptr"><span>Pull to refresh</span></div><div id="rfbar"><button id="rf" class="rfb" type="button" aria-label="Refresh live stats"><span class="ic">↻</span><span class="lb">Live stats</span></button></div>
 <h1>BHFF · Most points and the 2 seed (bye)</h1><div class="sub"><span class="snap">Yahoo Week 14 scores as of Sun Dec 13, 8:53 PM PT; lineups as set when each team was last read (Dan Escobar, Dylan Kravet, Danny Lohrfink, Matt Glatt Sun Dec 13, 5:34 PM PT; Daniel Lampert, Andrew Henick, Dylan Mogil, Aaron Lazarus and Josh Mendel: Yahoo scoreboard total only).</span><span id="stale" class="stale" hidden>Lineup swaps made after that read aren’t shown.</span><span id="lv" class="lvn" hidden></span> Monday Night Football (Steelers at Jaguars, Mon Dec 14, 5:15 PM PT) is the last game of the regular season; scores for players still to play update live from ESPN box scores (marked “est”). Top 6 of 12 make the playoffs, seeds 1 and 2 get byes, and ties are broken by most points for, not head to head.</div>
 <div class="scen"><div id="scen"></div></div>
 <div class="po" id="pom"></div>
@@ -486,13 +486,13 @@ function ptsTable(){const box=document.getElementById('pom');if(!box)return;
  const rows=[];for(const t in TT){if(!TT[t].have)continue;const cur=r2(TT[t].pf+o[t].w14),pj=r2(TT[t].pf+pr[t]);rows.push({t,cur,pj,open:o[t].left+o[t].live>0})}
  const lead=Math.max.apply(null,rows.map(r=>r.cur));
  const named=['4','10','5'];
- const show=rows.filter(r=>named.includes(r.t)||(r.open&&r.pj>=lead-0.001)||(r.open&&r.t=='3'));
+ const show=rows.filter(r=>named.includes(r.t));   // exactly Dylan Kravet, Matt Glatt, Daniel Lampert
  show.sort((a,b)=>b.cur-a.cur||b.pj-a.pj);
  const lc=Math.max.apply(null,show.map(r=>r.cur)),lp=Math.max.apply(null,show.map(r=>r.pj));
  const gap=(v,l)=>v>=l-0.001?'leader':'−'+fx(r2(l-v));
  let h='<div class="ptsw"><table class="st6 ptst"><thead><tr><th>Manager</th><th>Season pts<br><small>current</small></th><th>Gap</th><th>Projected<br><small>final</small></th><th>Gap</th></tr></thead><tbody>'+
   show.map(r=>'<tr data-pt="'+r.t+'"><td>'+nm(r.t)+(r.open?' <small class="lf2">'+'still playing tonight</small>':'')+'</td><td>'+fx(r.cur)+'</td><td>'+gap(r.cur,lc)+'</td><td>'+fx(r.pj)+'</td><td>'+gap(r.pj,lp)+'</td></tr>').join('')+'</tbody></table>'+
-  '<div class="pof">Current = Weeks 1-13 (official) plus Week 14 live. Projected final = current plus the FantasyPros projection for each starter still to play (a starter whose game is in progress adds his projection × the share of the game left). Gap = points behind the leader in that column. Shown: the contenders, plus any team that still has a player to play.</div></div>';
+  '<div class="pof">Current = Weeks 1-13 (official) plus Week 14 live. Projected final = current plus the FantasyPros projection for each starter still to play (a starter whose game is in progress adds his projection × the share of the game left). Gap = points behind the leader in that column. Shown: the three contenders, Dylan Kravet, Matt Glatt and Daniel Lampert.</div></div>';
  let w=box.querySelector('.ptsw');if(!w){w=document.createElement('div');box.appendChild(w)}
  w.outerHTML=h}
 function po3Render(){const r=simRun();
