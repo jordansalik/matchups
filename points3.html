@@ -103,8 +103,9 @@ table.st6 td:nth-child(2){white-space:normal}
 .pohd .pop{display:inline-block;margin-right:10px;font-size:12px;color:var(--mut)}.pohd .pop b{color:var(--txt)}.pohd .pon2{font-weight:700;color:var(--txt)}
 .side .winp{margin-top:3px;font-size:12px;color:var(--mut);white-space:nowrap}.side .winp b{color:var(--txt);font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}.side .winp:empty{display:none}
 .src{font-size:12px;color:var(--mut);margin:4px 0 10px}
+.ptsw{margin-top:8px;border-top:1px solid var(--line);padding-top:6px}table.ptst td:first-child{white-space:normal}table.ptst small.lf2{display:block;color:var(--y);font-size:10.5px}table.ptst td,table.ptst th{text-align:right}table.ptst td:first-child,table.ptst th:first-child{text-align:left}
 </style></head>
-<body data-snap="1797276202287"><div id="ptr"><span>Pull to refresh</span></div><div id="rfbar"><button id="rf" class="rfb" type="button" aria-label="Refresh live stats"><span class="ic">↻</span><span class="lb">Live stats</span></button></div>
+<body data-snap="1797276647027"><div id="ptr"><span>Pull to refresh</span></div><div id="rfbar"><button id="rf" class="rfb" type="button" aria-label="Refresh live stats"><span class="ic">↻</span><span class="lb">Live stats</span></button></div>
 <h1>BHFF · Most points and the 2 seed (bye)</h1><div class="sub"><span class="snap">Yahoo Week 14 scores as of Sun Dec 13, 8:53 PM PT; lineups as set when each team was last read (Dan Escobar, Dylan Kravet, Danny Lohrfink, Matt Glatt Sun Dec 13, 5:34 PM PT; Daniel Lampert, Andrew Henick, Dylan Mogil, Aaron Lazarus and Josh Mendel: Yahoo scoreboard total only).</span><span id="stale" class="stale" hidden>Lineup swaps made after that read aren’t shown.</span><span id="lv" class="lvn" hidden></span> Monday Night Football (Steelers at Jaguars, Mon Dec 14, 5:15 PM PT) is the last game of the regular season; scores for players still to play update live from ESPN box scores (marked “est”). Top 6 of 12 make the playoffs, seeds 1 and 2 get byes, and ties are broken by most points for, not head to head.</div>
 <div class="scen"><div id="scen"></div></div>
 <div class="po" id="pom"></div>
@@ -473,10 +474,32 @@ function seedUpdate(){const o=teamLive(),rows=curRows(o);
   const el2=document.getElementById('needs');if(el2)el2.innerHTML=nd.join('')}
  set('#tonight',lines.join(''));
  try{po3Render()}catch(e){}}
+// ---- Most points: current season points and projected final season points (current + FantasyPros projection for starters still to play, prorated for games in progress) ----
+function pProjPts(p){const v=p.lp!=null?p.lp:(p.pts||0);const st=pStat(p);const pj=Math.max(0,p.pj||0);
+ if(st=='final')return v;
+ if(st=='live')return v+pj*fracLeft(S.games[pTeam(p.tm2)]);
+ return pj}
+function ptsTable(){const box=document.getElementById('pom');if(!box)return;
+ const o=teamLive(),pr={};
+ for(const t in TT)if(TT[t].have)pr[t]=TT[t].fx!=null?TT[t].fx:0;
+ P.forEach(p=>{if(!p.sr)return;const t=p.L.slice(1);if(!TT[t]||!TT[t].have||TT[t].fx!=null)return;pr[t]+=pProjPts(p)});
+ const rows=[];for(const t in TT){if(!TT[t].have)continue;const cur=r2(TT[t].pf+o[t].w14),pj=r2(TT[t].pf+pr[t]);rows.push({t,cur,pj,open:o[t].left+o[t].live>0})}
+ const lead=Math.max.apply(null,rows.map(r=>r.cur));
+ const named=['4','10','5'];
+ const show=rows.filter(r=>named.includes(r.t)||(r.open&&r.pj>=lead-0.001)||(r.open&&r.t=='3'));
+ show.sort((a,b)=>b.cur-a.cur||b.pj-a.pj);
+ const lc=Math.max.apply(null,show.map(r=>r.cur)),lp=Math.max.apply(null,show.map(r=>r.pj));
+ const gap=(v,l)=>v>=l-0.001?'leader':'−'+fx(r2(l-v));
+ let h='<div class="ptsw"><table class="st6 ptst"><thead><tr><th>Manager</th><th>Season pts<br><small>current</small></th><th>Gap</th><th>Projected<br><small>final</small></th><th>Gap</th></tr></thead><tbody>'+
+  show.map(r=>'<tr data-pt="'+r.t+'"><td>'+nm(r.t)+(r.open?' <small class="lf2">'+'still playing tonight</small>':'')+'</td><td>'+fx(r.cur)+'</td><td>'+gap(r.cur,lc)+'</td><td>'+fx(r.pj)+'</td><td>'+gap(r.pj,lp)+'</td></tr>').join('')+'</tbody></table>'+
+  '<div class="pof">Current = Weeks 1-13 (official) plus Week 14 live. Projected final = current plus the FantasyPros projection for each starter still to play (a starter whose game is in progress adds his projection × the share of the game left). Gap = points behind the leader in that column. Shown: the contenders, plus any team that still has a player to play.</div></div>';
+ let w=box.querySelector('.ptsw');if(!w){w=document.createElement('div');box.appendChild(w)}
+ w.outerHTML=h}
 function po3Render(){const r=simRun();
  const tp=r?Object.keys(TT).filter(t=>TT[t].have).sort((a,b)=>r.p2[b]-r.p2[a])[0]:null;
  barBlock('po3','Chance to finish with the 2 seed (bye)','live simulation','p2',L2,(r&&!r.all&&r.p2[tp]>0.99?nm(tp)+' has effectively locked the 2 seed and the last first-round bye. ':'')+'Simulated '+(r?r.n.toLocaleString('en-US'):'')+' ways the rest of Week 14 could go. Seeds go by record, then total points for. Seeds 1 and 2 get byes.',-1);
  barBlock('pom','Chance to finish with the most points','live simulation','pm',LM,'Same simulation. Season points are Weeks 1-13 (official) plus Week 14 live.',0.05);
+ try{ptsTable()}catch(e){}
  document.querySelectorAll('[data-pohd]').forEach(el=>{if(!r){el.innerHTML='';return}el.innerHTML=el.dataset.pohd.split(',').filter(t=>TT[t]).map(t=>'<span class="pop"><span class="pon2">'+esc(TT[t].name.split(' ')[0])+'</span> 2 seed (bye) <b>'+L2(t)+'</b> · most pts <b>'+LM(t)+'</b></span>').join('')});
  if(r){const n=r.n;MU.forEach(m=>{const a=String(m[0]),b=String(m[1]),oa=r.tix[a]*n,ob=r.tix[b]*n;let wa=0,wb=0,te=0;
   for(let k=0;k<n;k++){const x=r.tot[oa+k],y=r.tot[ob+k];if(x>y)wa++;else if(y>x)wb++;else te++}
